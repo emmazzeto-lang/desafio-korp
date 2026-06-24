@@ -1,0 +1,8 @@
+global:
+  scrape_interval: 15s # O intervalo para verificação
+
+scrape_configs:
+  - job_name: 'projeto-korp'
+    static_configs:
+      # Passando o nome exato do container e a porta
+      - targets: ['http-server-projeto-korp:8080']

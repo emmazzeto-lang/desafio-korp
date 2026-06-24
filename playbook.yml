@@ -1,0 +1,34 @@
+---
+- name: Provisionamento Automático - Projeto Korp
+  hosts: localhost
+  connection: local
+
+  tasks:
+    # Validação do Docker (Evita conflito com o Docker Desktop no WSL)
+    - name: Garantir que o Docker está instalado e acessível (Requisito)
+      ansible.builtin.command: docker --version
+      register: docker_version
+      changed_when: false
+
+    # Rede, Build, Proxy, Monitoramento e Execução
+    - name: Construir imagens e subir a infraestrutura (Compose)
+      ansible.builtin.command: docker compose up -d --build
+      args:
+        chdir: "{{ playbook_dir }}"
+
+    # Pequena pausa para garantir que os servidores ligaram
+    - name: Aguardar os serviços inicializarem
+      ansible.builtin.pause:
+        seconds: 5
+
+    # Validação HTTP
+    - name: Fazer requisicao HTTP para o serviço
+      ansible.builtin.uri:
+        url: http://localhost/projeto-korp
+        return_content: yes
+      register: resposta_api
+
+    # Exibir a resposta no console
+    - name: Exibir o JSON da resposta no console
+      ansible.builtin.debug:
+        msg: "Sucesso! O servidor respondeu: {{ resposta_api.content }}"
